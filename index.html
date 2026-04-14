@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. Rocha’s English Class - War and Peace Worksheet</title>
+    <!-- External Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap');
+
+        :root {
+            --wp-gold: #c5a059;
+            --wp-burgundy: #630d0d;
+            --wp-cream: #f9f4e8;
+            --wp-dark: #2c2c2c;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            background-color: var(--wp-cream);
+            color: var(--wp-dark);
+            line-height: 1.6;
+            font-size: 18px;
+        }
+
+        .btn-primary {
+            background-color: var(--wp-burgundy);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .vocab-word {
+            background-color: rgba(197, 160, 89, 0.3);
+            border-bottom: 2px dashed var(--wp-gold);
+            cursor: help;
+            position: relative;
+            padding: 0 2px;
+        }
+
+        .tooltip {
+            visibility: hidden;
+            width: 250px;
+            background-color: var(--wp-dark);
+            color: #fff;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 50;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 14px;
+            pointer-events: none;
+        }
+
+        .vocab-word:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .section { display: none; }
+        .section.active { display: block; animation: fadeIn 0.5s ease-in; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .progress-container {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--wp-burgundy);
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        .scrambled-box {
+            border: 2px solid var(--wp-gold);
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        select.cloze-select {
+            appearance: none;
+            padding: 0 4px;
+            border-bottom: 2px solid var(--wp-gold);
+            background: #fff9eb;
+            font-weight: bold;
+            color: var(--wp-burgundy);
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl overflow-hidden border border-gray-200">
+        <!-- Header -->
+        <header class="bg-[#630d0d] text-white p-6 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold mb-2">Mr. Rocha’s English Class</h1>
+            <p class="italic">Interactive Worksheet: Tolstoy's War and Peace</p>
+        </header>
+
+        <!-- Progress Bar -->
+        <div class="p-4 bg-gray-50 border-b">
+            <div class="flex justify-between mb-1 text-sm font-semibold">
+                <span>Course Progress</span>
+                <span id="progress-text">0%</span>
+            </div>
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+        </div>
+
+        <!-- User Info -->
+        <div id="user-info-section" class="p-6 border-b bg-stone-50 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block font-bold mb-1">Student Name:</label>
+                <input type="text" id="student-name" class="w-full border p-2 rounded" placeholder="Type your full name...">
+            </div>
+            <div>
+                <label class="block font-bold mb-1">Date:</label>
+                <input type="date" id="worksheet-date" class="w-full border p-2 rounded">
+            </div>
+        </div>
+
+        <!-- Pre-Activity Reflection -->
+        <section id="reflection" class="section active p-6">
+            <h2 class="text-2xl font-bold text-[#630d0d] mb-4">Critical Reflection</h2>
+            <p class="mb-6 italic text-gray-600">Note: This section is for discussion and will not be graded.</p>
+            
+            <div class="space-y-8">
+                <div>
+                    <p class="font-semibold mb-2">1. The Perspective of the "Other"</p>
+                    <p>How does a piece of literature change your understanding of a conflict when it is written from the <span class="vocab-word" onmouseover="speak('perspective')">perspective<span class="tooltip"><strong>Def:</strong> A particular attitude toward or way of regarding something. <br><em>Ex: The soldier's perspective was different from the General's.</em></span></span> of the "other"? Does this make the story more <span class="vocab-word" onmouseover="speak('effective')">effective<span class="tooltip"><strong>Def:</strong> Successful in producing a desired or intended result. <br><em>Ex: The imagery was highly effective in conveying the horror.</em></span></span>?</p>
+                    <textarea class="w-full border p-3 mt-2 rounded h-24"></textarea>
+                </div>
+                <div>
+                    <p class="font-semibold mb-2">2. Glorification vs. Reality</p>
+                    <p>Is it a moral <span class="vocab-word" onmouseover="speak('responsibility')">responsibility<span class="tooltip"><strong>Def:</strong> The state or fact of having a duty to deal with something. <br><em>Ex: Authors have a responsibility to tell the truth about conflict.</em></span></span> to show the <span class="vocab-word" onmouseover="speak('ugly')">ugly<span class="tooltip"><strong>Def:</strong> Unpleasant or repulsive in appearance. <br><em>Ex: War exposes the ugly side of human nature.</em></span></span> reality of war, or is it <span class="vocab-word" onmouseover="speak('acceptable')">acceptable<span class="tooltip"><strong>Def:</strong> Able to be agreed upon; suitable. <br><em>Ex: It is acceptable to use war as a background for adventure.</em></span></span> for authors to use war as a setting for traditional heroic adventures?</p>
+                    <textarea class="w-full border p-3 mt-2 rounded h-24"></textarea>
+                </div>
+                <div>
+                    <p class="font-semibold mb-2">3. The Role of the Civilian</p>
+                    <p>How does the <span class="vocab-word" onmouseover="speak('inclusion')">inclusion<span class="tooltip"><strong>Def:</strong> The action or state of including or being included within a group. <br><em>Ex: The inclusion of civilian diaries changed the book's tone.</em></span></span> of civilian voices change the way we define <span class="vocab-word" onmouseover="speak('bravery')">bravery<span class="tooltip"><strong>Def:</strong> Courageous behavior or character. <br><em>Ex: Survival itself is a form of bravery.</em></span></span> and <span class="vocab-word" onmouseover="speak('survival')">survival<span class="tooltip"><strong>Def:</strong> The state or fact of continuing to live or exist. <br><em>Ex: Survival becomes the primary goal in a war zone.</em></span></span>?</p>
+                    <textarea class="w-full border p-3 mt-2 rounded h-24"></textarea>
+                </div>
+                <div>
+                    <p class="font-semibold mb-2">4. Truth and Fiction</p>
+                    <p>Why might a <span class="vocab-word" onmouseover="speak('fictional')">fictional<span class="tooltip"><strong>Def:</strong> Relating to or occurring in fiction; invented. <br><em>Ex: A fictional story can feel more real than a dry history book.</em></span></span> novel about war be more <span class="vocab-word" onmouseover="speak('powerful')">powerful<span class="tooltip"><strong>Def:</strong> Having great power or strength. <br><em>Ex: Tolstoy's prose is powerful and moving.</em></span></span> than historical <span class="vocab-word" onmouseover="speak('statistics')">statistics<span class="tooltip"><strong>Def:</strong> The practice of collecting and analyzing numerical data. <br><em>Ex: Statistics show casualties, but novels show the loss.</em></span></span>?</p>
+                    <textarea class="w-full border p-3 mt-2 rounded h-24"></textarea>
+                </div>
+            </div>
+
+            <div class="mt-8 flex justify-end">
+                <button onclick="nextSection(1)" class="btn-primary">Start Activity 1 →</button>
+            </div>
+        </section>
+
+        <!-- Activity 1: Multiple Choice -->
+        <section id="act1" class="section p-6">
+            <h2 class="text-2xl font-bold text-[#630d0d] mb-4">Activity 1: Reading & Analysis</h2>
+            <div class="bg-black aspect-video w-full rounded mb-6 flex items-center justify-center text-white">
+                <div class="text-center">
+                    <p class="text-xl font-bold">Video: War</p>
+                    <video controls class="w-full mt-2">
+                        <source src="war.mp4" type="video/mp4">
+                    </video>
+                </div>
+            </div>
+
+            <button onclick="toggleText('tolstoy-text')" class="mb-4 text-blue-700 underline font-bold">Show / Hide Text</button>
+            <div id="tolstoy-text" class="hidden bg-stone-100 p-6 rounded mb-6 text-sm border-l-4 border-[#c5a059] leading-relaxed max-h-96 overflow-y-auto">
+                <p class="mb-3"><strong>War and Peace.</strong> A tome. A slog. The sort of book you shouldn't read in bed, because if you fall asleep, it could give you a concussion, right? Only partly. War and Peace is a long book, sure, but it's also a thrilling examination of history, populated with some of the deepest, most realistic characters you'll find anywhere. And if its length intimidates you, just imagine how poor Tolstoy felt.</p>
+                <p class="mb-3">In 1863, he set out to write a short novel about a political dissident returning from exile in Siberia. Five years later, he had produced a 1,200-page epic featuring love stories, battlefields, bankruptcies, firing squads, religious visions, the burning of Moscow, and a semi-domesticated bear. But no exile and no political dissidents.</p>
+                <p class="mb-3">Here's how it happened. Tolstoy, a volcanic soul, was born to a famously eccentric aristocratic family in 1828. By the time he was 30, he had already dropped out of Kazan University, gambled away the family fortune, joined the army, written memoirs, and rejected the literary establishment to travel Europe. He then settled into Yasnaya Polyana, his ancestral mansion, to write about the return of the Decembrists, a band of well-born revolutionaries pardoned in 1856 after 30 years in exile.</p>
+                <p class="mb-3">But, Tolstoy thought, how could he tell the story of the Decembrists' return from exile without telling the story of 1825, when they revolted against the conservative Tsar, Nicholas II? And how could he do that without telling the story of 1812, when Napoleon's disastrous invasion of Russia helped trigger the authoritarianism the Decembrists were rebelling against? And how could he tell the story of 1812 without talking about 1805, when the Russians first learned of the threat Napoleon posed after their defeat at the Battle of Austerlitz?</p>
+                <p class="mb-3">So Tolstoy began writing, both about the big events of history and the small lives that inhabit those events. He focused on aristocrats, the class he knew best. The book only occasionally touches on the lives of the vast majority of the Russian population, who were peasants or even serfs, farmers bound to serve the owners of the land on which they lived.</p>
+                <p class="mb-3">War and Peace opens on the eve of war between France and Russia. Aristocrats at a cocktail party fret about the looming violence, but then change the topic to those things aristocrats always seem to care about, money, sex, and death. This first scene is indicative of the way the book bounces between the political and personal over an ever-widening canvas.</p>
+                <p class="mb-3">There are no main characters in War and Peace. Instead, readers enter a vast interlocking web of relationships and questions. Will the hapless and illegitimate son of a count marry a beautiful but conniving princess? Will his only friend survive the battlefields of Austria? And what about that nice young girl falling in love with both men at once?</p>
+                <p class="mb-3">Real historical figures mix and mingle with all these fictional folk. Napoleon appears several times, and even one of Tolstoy's ancestors plays a background part. But while the characters and their psychologies are gripping, Tolstoy is not afraid to interrupt the narrative to pose insightful questions about history. Why do wars start? What are good battlefield tactics? Do nations rise and fall on the actions of so-called great men like Napoleon, or are there larger cultural and economic forces at play? These extended digressions are part of what make War and Peace so panoramic in scope.</p>
+                <p class="mb-3">But for some 19th-century critics, this meant War and Peace barely felt like a novel at all. It was a large, loose, baggy monster, in the words of Henry James. Tolstoy, in fact, agreed. To him, novels were a Western European form. Russian writers had to write differently, because Russian people lived differently. What is War and Peace? he asked. It is not a novel, still less an epic poem, still less a historical chronicle. War and Peace is what the author wanted and was able to express in the form in which it was expressed.</p>
+                <p>It is, in other words, the sum total of Tolstoy's imaginative powers and nothing less. By the time War and Peace ends, Tolstoy has brought his characters to the year 1820, 36 years before the events he originally hoped to write about. In trying to understand his own times, he had become immersed in the years piled up behind him. The result is a grand interrogation into history, culture, philosophy, psychology, and the human response to war.</p>
+            </div>
+
+            <div id="q-container-1" class="space-y-6"></div>
+
+            <div class="mt-8 flex justify-between">
+                <button onclick="checkMCQ()" class="bg-gray-600 text-white px-6 py-2 rounded">Check Answers</button>
+                <button onclick="nextSection(2)" class="btn-primary">Activity 2 →</button>
+            </div>
+        </section>
+
+        <!-- Activity 2: Scrambled Sentences -->
+        <section id="act2" class="section p-6">
+            <h2 class="text-2xl font-bold text-[#630d0d] mb-4">Activity 2: Sentence Structure</h2>
+            <p class="mb-4 text-sm text-gray-600 italic">Click the words to build the sentence. Use the audio button to hear the correct structure.</p>
+            
+            <div id="scrambled-container" class="space-y-4"></div>
+
+            <div class="mt-8 flex justify-between">
+                <button onclick="checkScrambled()" class="bg-gray-600 text-white px-6 py-2 rounded">Check Answers</button>
+                <button onclick="nextSection(3)" class="btn-primary">Activity 3 →</button>
+            </div>
+        </section>
+
+        <!-- Activity 3: Cloze Dropdown (300 Words, every 12th) -->
+        <section id="act3" class="section p-6">
+            <h2 class="text-2xl font-bold text-[#630d0d] mb-4">Activity 3: Context Clues</h2>
+            <p class="mb-4 text-sm italic text-gray-600">Complete the passage by selecting the correct word for every 12th position.</p>
+            <div class="bg-white p-6 rounded border border-gray-200 leading-relaxed text-justify" id="cloze-text"></div>
+
+            <div class="mt-8 flex justify-between">
+                <button onclick="checkCloze()" class="bg-gray-600 text-white px-6 py-2 rounded">Check Answers</button>
+                <button onclick="nextSection(4)" class="btn-primary">Final Activity →</button>
+            </div>
+        </section>
+
+        <!-- Activity 4: Writing -->
+        <section id="act4" class="section p-6">
+            <h2 class="text-2xl font-bold text-[#630d0d] mb-4">Activity 4: Your Perspective</h2>
+            <p class="mb-2">Write a short essay (approx. 150-200 words) on war literature. Discuss if you believe literature can truly capture the essence of combat.</p>
+            <textarea id="essay-input" class="w-full border-2 border-gray-300 p-4 rounded h-64 focus:border-[#630d0d] outline-none" oninput="analyzeText()"></textarea>
+            
+            <div id="feedback-preview" class="mt-4 p-4 bg-blue-50 border border-blue-200 rounded hidden">
+                <h4 class="font-bold text-blue-800">Live Writing Feedback:</h4>
+                <ul id="feedback-list" class="list-disc ml-5 text-sm"></ul>
+            </div>
+
+            <div class="mt-8 flex flex-col items-center gap-4">
+                <div class="text-center p-4 bg-amber-50 rounded border border-amber-200 w-full">
+                    <p class="font-bold">Send PDF results by WhatsApp to Mr. Rocha to get credit: <br><span class="text-xl text-[#630d0d]">33-3497-1997</span></p>
+                </div>
+                <button onclick="generateReport()" class="bg-green-700 text-white px-10 py-4 rounded-xl font-bold text-xl hover:bg-green-800 shadow-lg transition-transform active:scale-95">GENERATE PDF REPORT</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- PDF Template -->
+    <div id="pdf-template" class="hidden">
+        <div id="report-content" class="p-10 bg-white" style="width: 800px; font-family: 'Lora', serif;">
+            <div style="text-align: center; border-bottom: 4px solid #630d0d; padding-bottom: 20px; margin-bottom: 20px;">
+                <p style="font-weight: bold; color: #630d0d; font-size: 14pt;">Send PDF results by WhatsApp to Mr. Rocha to get credit: 33-3497-1997</p>
+                <h1 style="font-size: 28px; margin: 10px 0;">Student Achievement Report</h1>
+                <p id="pdf-meta" style="font-size: 16px;"></p>
+            </div>
+            <div style="display: flex; justify-content: space-around; margin-bottom: 30px; align-items: center;">
+                <div style="width: 250px; height: 250px;"><canvas id="pdf-chart"></canvas></div>
+                <div style="text-align: center;">
+                    <h2 style="font-size: 50px; color: #630d0d; margin: 0;" id="pdf-total-score">0%</h2>
+                    <p style="font-size: 18px; color: #555;">Overall Accuracy</p>
+                </div>
+            </div>
+            <div id="pdf-breakdown" class="space-y-4"></div>
+            <div style="margin-top: 30px; border-top: 2px solid #eee; padding-top: 20px;">
+                <h3 style="color: #630d0d;">Writing Submission & Analysis:</h3>
+                <div id="pdf-writing-text" style="background: #fdfaf3; padding: 20px; border-radius: 8px; border: 1px solid #e2d1b3; margin: 15px 0; font-style: italic;"></div>
+                <div id="pdf-writing-feedback" style="background: #f0f4f8; padding: 15px; border-radius: 8px; color: #2c5282;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const mcqData = [
+            { q: "What is the length of Tolstoy's War and Peace?", a: ["1,200 pages", "500 pages", "30 years of writing", "A short novel"], c: 0 },
+            { q: "What prompted Tolstoy to start writing this epic?", a: ["A romantic break-up", "A return of Decembrists from exile", "Napoleon's victory", "A bet with Henry James"], c: 1 },
+            { q: "Which family class did Tolstoy focus on?", a: ["Peasants", "Serfs", "Aristocrats", "Soldiers only"], c: 2 },
+            { q: "Where was Tolstoy born?", a: ["Moscow", "St. Petersburg", "Yasnaya Polyana", "Siberia"], c: 2 },
+            { q: "According to Henry James, the book was a...", a: ["Masterpiece", "Baggy monster", "Tome of truth", "Historical map"], c: 1 },
+            { q: "Which battle made the Russians realize the threat of Napoleon?", a: ["Waterloo", "Austerlitz", "Moscow burning", "Kazan"], c: 1 },
+            { q: "What year did Napoleon invade Russia?", a: ["1812", "1805", "1825", "1856"], c: 0 },
+            { q: "Who was pardoned in 1856?", a: ["Napoleon", "The Decembrists", "Tolstoy's family", "Siberian peasants"], c: 1 },
+            { q: "What was Tolstoy's view on the 'Novel' form?", a: ["It was perfect", "It was a Western European form", "It was too short", "It was only for poetry"], c: 1 },
+            { q: "What does the book bounce between?", a: ["Life and Death", "The political and the personal", "War and Silence", "Men and Bears"], c: 1 }
+        ];
+
+        const scrambledData = [
+            { words: ["War", "is", "often", "described", "as", "noble", "yet", "it", "carries", "horror"], correct: "War is often described as noble yet it carries horror" },
+            { words: ["While", "soldiers", "fight", "the", "civilians", "suffer", "at", "the", "home", "front"], correct: "While soldiers fight the civilians suffer at the home front" },
+            { words: ["Tolstoy", "wrote", "about", "history", "because", "he", "wanted", "to", "understand", "mankind"], correct: "Tolstoy wrote about history because he wanted to understand mankind" },
+            { words: ["Although", "the", "book", "is", "long", "it", "remains", "a", "thrilling", "epic"], correct: "Although the book is long it remains a thrilling epic" },
+            { words: ["Napoleon", "invaded", "Russia", "but", "his", "army", "met", "a", "harsh", "winter"], correct: "Napoleon invaded Russia but his army met a harsh winter" },
+            { words: ["Literature", "has", "a", "moral", "duty", "to", "show", "the", "ugly", "reality"], correct: "Literature has a moral duty to show the ugly reality" },
+            { words: ["History", "is", "not", "made", "by", "kings", "but", "by", "the", "masses"], correct: "History is not made by kings but by the masses" },
+            { words: ["Every", "soldier", "has", "a", "story", "that", "deserves", "to", "be", "told"], correct: "Every soldier has a story that deserves to be told" },
+            { words: ["The", "burning", "of", "Moscow", "was", "a", "turning", "point", "for", "Russia"], correct: "The burning of Moscow was a turning point for Russia" },
+            { words: ["Fictional", "novels", "can", "sometimes", "be", "truer", "than", "historical", "facts"], correct: "Fictional novels can sometimes be truer than historical facts" }
+        ];
+
+        // 300 words passage for Cloze
+        const fullTextRaw = "To understand the sheer magnitude of Tolstoy's masterpiece, one must recognize that war literature serves as a powerful bridge between objective history and the lived human experience. While historical facts and archival documents provide the necessary framework of events, literature adds the emotional flesh and blood that make us feel the visceral reality of conflict. Many authors, throughout the centuries, have found themselves caught in a struggle to balance the artistic glorification of individual bravery with the devastating and often senseless truths of the actual battlefield. Readers often discover that grand, sweeping personal narratives resonate much more deeply within the human psyche than cold, detached statistics found in military reports. Tolstoy himself was profoundly convinced that the course of history is shaped not by the decisions of a few 'great men' or political leaders alone, but by a vast and infinitely complex web of interconnected lives moving together toward an unknown destiny. In this context, War and Peace is not merely a record of Napoleon’s invasion; it is a philosophical inquiry into how millions of tiny, individual choices aggregate into the massive tidal waves of human movement. By juxtaposing the silence of the countryside with the thunder of cannons, Tolstoy forces us to consider the duality of existence. He argues that peace is not just the absence of war, but a state of being that is constantly under threat from human ambition. Ultimately, the novel suggests that true understanding comes from accepting the limitations of our own control. We are all participants in a drama much larger than ourselves, where every act of kindness or cruelty echoes through the corridors of time, proving that the pen remains a vital tool for exposing the hidden machinery of the world. Through this lens, the book becomes a mirror for our own lives.";
+
+        let clozeAnswers = [];
+        let scores = { mcq: 0, scrambled: 0, cloze: 0 };
+
+        function speak(text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function toggleText(id) {
+            document.getElementById(id).classList.toggle('hidden');
+        }
+
+        function nextSection(idx) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            const ids = ['reflection', 'act1', 'act2', 'act3', 'act4'];
+            document.getElementById(ids[idx]).classList.add('active');
+            const progress = (idx / 4) * 100;
+            document.getElementById('progress-bar').style.width = progress + '%';
+            document.getElementById('progress-text').innerText = Math.round(progress) + '%';
+            window.scrollTo(0,0);
+        }
+
+        function initMCQ() {
+            const container = document.getElementById('q-container-1');
+            mcqData.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = "p-4 border rounded bg-white shadow-sm";
+                div.innerHTML = `<p class="font-bold mb-2">${i+1}. ${item.q}</p><div class="space-y-2">${item.a.map((opt, j) => `<label class="block cursor-pointer"><input type="radio" name="q1_${i}" value="${j}" class="mr-2"> ${opt}</label>`).join('')}</div><div id="q1-fb-${i}" class="mt-2 text-sm hidden"></div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function checkMCQ() {
+            let correct = 0;
+            mcqData.forEach((item, i) => {
+                const sel = document.querySelector(`input[name="q1_${i}"]:checked`);
+                const fb = document.getElementById(`q1-fb-${i}`);
+                fb.classList.remove('hidden');
+                if(sel && parseInt(sel.value) === item.c) { correct++; fb.innerHTML = "✅ Correct!"; fb.className = "mt-2 text-sm text-green-600"; }
+                else { fb.innerHTML = `❌ Answer: ${item.a[item.c]}`; fb.className = "mt-2 text-sm text-red-600"; }
+            });
+            scores.mcq = (correct / mcqData.length) * 100;
+        }
+
+        function initScrambled() {
+            const container = document.getElementById('scrambled-container');
+            scrambledData.forEach((item, i) => {
+                const div = document.createElement('div');
+                div.className = "scrambled-box";
+                const shuffled = [...item.words].sort(() => Math.random() - 0.5);
+                div.innerHTML = `<p class="font-semibold mb-2">Sentence ${i+1}:</p><div class="flex flex-wrap gap-2 mb-3">${shuffled.map(w => `<span class="bg-gray-100 p-1 px-3 border rounded cursor-pointer hover:bg-gold-100" onclick="addToSent(${i}, '${w}')">${w}</span>`).join('')}</div><div class="flex gap-2"><input type="text" id="s-in-${i}" class="flex-grow border p-2 rounded" placeholder="Click words or type here..."><button onclick="document.getElementById('s-in-${i}').value=''" class="bg-gray-200 px-3 rounded">Clear</button><button onclick="speak('${item.correct}')" class="bg-blue-100 px-3 rounded">🔊</button></div>`;
+                container.appendChild(div);
+            });
+        }
+
+        function addToSent(i, word) {
+            const inp = document.getElementById(`s-in-${i}`);
+            inp.value += (inp.value ? " " : "") + word;
+        }
+
+        function checkScrambled() {
+            let correct = 0;
+            scrambledData.forEach((item, i) => {
+                if(document.getElementById(`s-in-${i}`).value.trim().toLowerCase() === item.correct.toLowerCase()) correct++;
+            });
+            scores.scrambled = (correct / scrambledData.length) * 100;
+        }
+
+        function initCloze() {
+            const container = document.getElementById('cloze-text');
+            const wordsArray = fullTextRaw.split(/\s+/);
+            let processedHtml = "";
+            clozeAnswers = [];
+
+            // Identify every 12th word as the pool of choices
+            const poolOfAnswers = wordsArray
+                .filter((_, i) => (i + 1) % 12 === 0)
+                .map(w => w.replace(/[.,'“”]/g, ''));
+
+            wordsArray.forEach((word, index) => {
+                const pos = index + 1;
+                if (pos % 12 === 0) {
+                    const cleanWord = word.replace(/[.,'“”]/g, '');
+                    const punctuation = word.replace(/[A-Za-z0-9]/g, '');
+                    clozeAnswers.push({ id: `cloze-${pos}`, correct: cleanWord });
+
+                    // Shuffle the global pool for each individual dropdown
+                    const options = [...poolOfAnswers].sort(() => Math.random() - 0.5);
+                    const select = `<select id="cloze-${pos}" class="cloze-select"><option value="">?</option>${options.map(o => `<option value="${o}">${o}</option>`).join('')}</select>${punctuation} `;
+                    processedHtml += select;
+                } else {
+                    processedHtml += word + " ";
+                }
+            });
+            container.innerHTML = processedHtml;
+        }
+
+        function checkCloze() {
+            let correct = 0;
+            clozeAnswers.forEach(item => {
+                const el = document.getElementById(item.id);
+                if (el.value === item.correct) {
+                    correct++;
+                    el.style.backgroundColor = "#dcfce7";
+                    el.style.borderColor = "#16a34a";
+                } else {
+                    el.style.backgroundColor = "#fee2e2";
+                    el.style.borderColor = "#dc2626";
+                }
+            });
+            scores.cloze = (correct / clozeAnswers.length) * 100;
+        }
+
+        function analyzeText() {
+            const text = document.getElementById('essay-input').value;
+            const list = document.getElementById('feedback-list');
+            const box = document.getElementById('feedback-preview');
+            list.innerHTML = "";
+            let issues = [];
+            if(text.length > 0 && text.length < 100) issues.push("Work on expanding your arguments for a more thorough essay.");
+            if(text.length > 0 && !/^[A-Z]/.test(text)) issues.push("Sentences must start with a capital letter.");
+            if(text.length > 0 && !/[.!?]$/.test(text.trim())) issues.push("Ensure your essay ends with proper punctuation.");
+            
+            const checks = {"i ": "Capitalize 'I' when used as a pronoun.", "dont": "Use an apostrophe for 'don't'.", "war and peace": "Titles like 'War and Peace' should be capitalized."};
+            Object.keys(checks).forEach(k => { if(text.toLowerCase().includes(k)) issues.push(checks[k]); });
+
+            if(issues.length > 0) { box.classList.remove('hidden'); issues.forEach(is => { const li = document.createElement('li'); li.innerText = is; list.appendChild(li); }); }
+            else { box.classList.add('hidden'); }
+        }
+
+        async function generateReport() {
+            const { jsPDF } = window.jspdf;
+            const template = document.getElementById('report-content');
+            document.getElementById('pdf-template').classList.remove('hidden');
+            
+            document.getElementById('pdf-meta').innerText = `Student: ${document.getElementById('student-name').value || "Guest"} | Date: ${document.getElementById('worksheet-date').value}`;
+            const total = Math.round((scores.mcq + scores.scrambled + scores.cloze) / 3);
+            document.getElementById('pdf-total-score').innerText = total + "%";
+            document.getElementById('pdf-breakdown').innerHTML = `<div style="padding:15px; background:#f9f9f9; border-radius:10px;"><p><strong>Activity 1 (Reading):</strong> ${scores.mcq.toFixed(0)}%</p><p><strong>Activity 2 (Sentences):</strong> ${scores.scrambled.toFixed(0)}%</p><p><strong>Activity 3 (Vocabulary):</strong> ${scores.cloze.toFixed(0)}%</p></div>`;
+            document.getElementById('pdf-writing-text').innerText = document.getElementById('essay-input').value || "[No Essay Provided]";
+            document.getElementById('pdf-writing-feedback').innerText = "Improvement Tips: " + (Array.from(document.querySelectorAll('#feedback-list li')).map(l => l.innerText).join(' ') || "No immediate errors found.");
+
+            new Chart(document.getElementById('pdf-chart'), { type: 'doughnut', data: { labels: ['Score', 'Left'], datasets: [{ data: [total, 100-total], backgroundColor: ['#630d0d', '#f1f1f1'] }] }, options: { animation: false, plugins: { legend: { display: false } } } });
+
+            setTimeout(async () => {
+                const canvas = await html2canvas(template, { scale: 2 });
+                const doc = new jsPDF('p', 'pt', 'a4');
+                doc.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, 595, (canvas.height * 595) / canvas.width);
+                doc.save(`MrRocha_Worksheet_${Date.now()}.pdf`);
+                document.getElementById('pdf-template').classList.add('hidden');
+            }, 600);
+        }
+
+        window.onload = () => { 
+            initMCQ(); 
+            initScrambled(); 
+            initCloze(); 
+            document.getElementById('worksheet-date').valueAsDate = new Date(); 
+        };
+    </script>
+</body>
+</html>
